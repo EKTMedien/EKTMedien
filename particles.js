@@ -317,7 +317,7 @@
       inView = entries[0].isIntersecting;
       if (inView) { t0 = performance.now(); start(); }
       else stop();
-    });
+    }, { rootMargin: window.innerWidth < 760 ? "-45% 0px 0px 0px" : "0px" });   // Handy: früher anhalten, dort läuft dann die Kamera
     io.observe(canvas);
   }
   document.addEventListener("visibilitychange", function () {

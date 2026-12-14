@@ -169,6 +169,7 @@
   const span = (p, a, b) => clamp((p - a) / (b - a));
   const ease = (t) => t * t * (3 - 2 * t);
   const lerp = (a, b, t) => a + (b - a) * t;
+  let lastTc = '', lastF = '';
   let frameDiag = 1e9, lastClip = '', BOX = 1, SDRAW = 1, lastRot = '';
   let wrapTop = 0, travel = 1, mx = 0, my = 0, tmx = 0, tmy = 0, raf = 0, lastKey = '', loaded = false;
 
@@ -179,7 +180,7 @@
     // Handy: die Kamera wird scharf in ein kleines Feld gezeichnet (nur wenn sie sich dreht). Position, Größe und
     // Zoom laufen danach als CSS-Transform über die Grafikkarte, ohne neu zu zeichnen.
     if (small) {
-      SDRAW = Math.min(W, H) * 0.2; BOX = Math.ceil(SDRAW * 7.4);
+      SDRAW = Math.min(W, H) * 0.16; BOX = Math.ceil(SDRAW * 7.4);
       const cs = canvas.style; cs.right = cs.bottom = 'auto'; cs.left = cs.top = '0'; cs.width = cs.height = BOX + 'px'; cs.transformOrigin = '50% 50%'; cs.willChange = 'transform, opacity';
       lastKey = '';
     }
@@ -213,26 +214,29 @@
     if (key !== lastKey) {
       lastKey = key;
       if (small) {
-        const rot = state.ry.toFixed(3) + '|' + state.rx.toFixed(3);
+        const rot = Math.round(state.ry * 110) + '|' + Math.round(state.rx * 110);   // ~0,5°-Schritte
         if (rot !== lastRot) { lastRot = rot; draw({ x: BOX / 2, y: BOX / 2, s: SDRAW, rx: state.rx, ry: state.ry, alpha: 1, glassR: GLASS_R * EYE / (EYE - glassC[2]) * SDRAW }); }
         canvas.style.transform = `translate3d(${(state.x - BOX / 2).toFixed(1)}px,${(state.y - BOX / 2).toFixed(1)}px,0) scale(${(state.s / SDRAW).toFixed(4)})`;
         canvas.style.opacity = state.alpha.toFixed(3);
       } else draw(state);
       // Showreel erscheint im Glas und wächst mit dem Zoom auf volle Größe
-      const show = span(p, 0.57, 0.65);
+      // Handy: keine Kreis-Maske auf dem laufenden Video (teuer), das Video blendet beim Zoom weich ein
+      const show = small ? span(p, 0.72, 0.86) : span(p, 0.57, 0.65);
       const fr = Math.min(state.glassR * 0.97, 3000);
       frame.style.opacity = show.toFixed(3);
-      const cp = show > 0 ? (fr > frameDiag ? 'none' : `circle(${Math.round(fr)}px at 50% 50%)`) : 'circle(0px at 50% 50%)';
+      const cp = small ? 'none' : show > 0 ? (fr > frameDiag ? 'none' : `circle(${Math.round(fr)}px at 50% 50%)`) : 'circle(0px at 50% 50%)';
       if (cp !== lastClip) { lastClip = cp; frame.style.clipPath = cp; }
       frame.classList.toggle('is-open', p > 0.9);
       hud.style.opacity = (span(p, 0.1, 0.2) * (1 - span(p, 0.86, 0.93))).toFixed(3);
       const fr25 = Math.round(p * 900), ff = fr25 % 25, ss = Math.floor(fr25 / 25) % 60;
-      tcEl.textContent = `00:00:${String(ss).padStart(2, '0')}:${String(ff).padStart(2, '0')}`;
+      const tc = `00:00:${String(ss).padStart(2, '0')}:${String(ff).padStart(2, '0')}`;
+      if (tc !== lastTc) { lastTc = tc; tcEl.textContent = tc; }
       const stops = ['f/16', 'f/11', 'f/8', 'f/5.6', 'f/4', 'f/2.8', 'f/2', 'f/1.4'];
-      fEl.textContent = stops[Math.min(stops.length - 1, Math.floor(span(p, 0.1, 0.85) * stops.length))];
+      const fs = stops[Math.min(stops.length - 1, Math.floor(span(p, 0.1, 0.85) * stops.length))];
+      if (fs !== lastF) { lastF = fs; fEl.textContent = fs; }
       // Video erst holen, wenn es gleich gebraucht wird
-      if (p > 0.22 && !loaded) { loaded = true; video.poster = video.dataset.poster; video.preload = 'auto'; video.src = (small && video.dataset.srcMobile) || video.dataset.src; }
-      if (loaded) { const on = p > 0.5 && y < travel + H * 0.8; if (on && video.paused) video.play().catch(() => {}); else if (!on && !video.paused) video.pause(); }
+      if (p > (small ? 0.3 : 0.22) && !loaded) { loaded = true; video.poster = video.dataset.poster; video.preload = 'auto'; video.src = (small && video.dataset.srcMobile) || video.dataset.src; }
+      if (loaded) { const on = p > (small ? 0.66 : 0.5) && y < travel + H * 0.8; if (on && video.paused) video.play().catch(() => {}); else if (!on && !video.paused) video.pause(); }
     }
     if (Math.abs(tmx - mx) > 0.002 || Math.abs(tmy - my) > 0.002) kick();
   };
