@@ -112,3 +112,12 @@
 .film-media:has(.film-mark) { position: relative; }
 /* Sitzt als dunkle Plakette oben links, auf der linken Kante und im Look der Animations-Tafel im Video */
 .film-mark { position: absolute; z-index: 1; left: 3.6%; top: 2.4%; box-sizing: content-box; width: clamp(34px, 15%, 52px); height: auto; padding: 7px 11px; border-radius: 8px; background: rgba(24, 26, 34, .86); box-shadow: 0 6px 20px rgba(0,0,0,.25); pointer-events: none; }
+
+/* Über uns: Video etwas schmaler, Fotos außen an den Rändern statt halb dahinter */
+@media (min-width: 901px) {
+  .about-media { width: min(320px, 54%); }
+  .about-photo--rig { left: -4%; }
+  .about-photo--location { right: -6%; top: 6%; width: 36%; }
+  .about-photo--portrait { z-index: 1; right: -12%; bottom: 2%; width: 40%; transform: rotate(3deg); border: 0; }
+  .about-photo--arena { left: -9%; bottom: 8%; width: 44%; aspect-ratio: 1 / 1; transform: rotate(3deg); }
+}
