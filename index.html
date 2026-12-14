@@ -34,6 +34,7 @@
 <link rel="preload" href="assets/fonts/archivo-latin-v25.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="brand-tokens.css">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="entwurf.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -162,8 +163,8 @@
     <a class="brand" href="#top" aria-label="EKT Medien, zum Seitenanfang"><span class="dot"></span><span class="name">EKT</span><span class="sub">Medien</span></a>
     <ul class="nav-links">
       <li><a href="#arbeiten">Arbeiten</a></li>
+      <li><a href="#leistungen">Leistungen</a></li>
       <li><a href="#ablauf">Ablauf</a></li>
-      <li><a href="#pakete">Pakete</a></li>
       <li><a href="#faq">FAQ</a></li>
     </ul>
     <div class="nav-cta">
@@ -172,7 +173,7 @@
         <a class="icon-btn" href="https://www.instagram.com/ektmedien/" target="_blank" rel="noopener" aria-label="Auf Instagram schreiben"><svg aria-hidden="true"><use href="#i-ig"/></svg></a>
         <a class="icon-btn" href="https://maps.google.com/?cid=18423643599951141645" target="_blank" rel="noopener" aria-label="EKT Medien bei Google ansehen"><svg aria-hidden="true"><use href="#i-g"/></svg></a>
       </div>
-      <a class="btn btn-gold btn-sm" href="#kontakt">Kostenloses Erstgespräch buchen</a>
+      <a class="btn btn-gold btn-sm" href="#kontakt">Projekt anfragen</a>
       <button class="nav-toggle" id="navToggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobileDrawer"><span></span><span></span></button>
     </div>
   </div>
@@ -181,8 +182,8 @@
 <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
   <div class="drawer-links">
     <a href="#arbeiten"><span class="label">01</span>Arbeiten</a>
-    <a href="#ablauf"><span class="label">02</span>Ablauf</a>
-    <a href="#pakete"><span class="label">03</span>Pakete</a>
+    <a href="#leistungen"><span class="label">02</span>Leistungen</a>
+    <a href="#ablauf"><span class="label">03</span>Ablauf</a>
     <a href="#faq"><span class="label">04</span>FAQ</a>
   </div>
   <div class="drawer-foot">
@@ -191,34 +192,50 @@
       <a class="icon-btn" href="https://www.instagram.com/ektmedien/" target="_blank" rel="noopener" aria-label="Auf Instagram schreiben"><svg aria-hidden="true"><use href="#i-ig"/></svg></a>
       <a class="icon-btn" href="https://maps.google.com/?cid=18423643599951141645" target="_blank" rel="noopener" aria-label="EKT Medien bei Google ansehen"><svg aria-hidden="true"><use href="#i-g"/></svg></a>
     </div>
-    <a class="btn btn-gold btn-block" href="#kontakt">Kostenloses Erstgespräch buchen</a>
+    <a class="btn btn-gold btn-block" href="#kontakt">Projekt anfragen</a>
   </div>
 </div>
 
-<!-- 1. HERO -->
+<!-- 1. HERO + 3D-Kamera: die Ebene bleibt über Hero und Scroll-Bühne stehen -->
+<div class="cam-wrap" id="camWrap">
+<div class="cam-layer" aria-hidden="true">
+  <canvas id="cam3d"></canvas>
+  <div class="cam-frame" id="camFrame">
+    <video id="showreelVideo" data-src="assets/video/formats/schnelldurchlauf-v7.mp4" data-poster="assets/video/posters/schnelldurchlauf-v7.webp" muted loop playsinline preload="none"></video>
+    <span class="cam-cap label">Showreel 2026</span>
+  </div>
+  <div class="cam-hud" id="camHud">
+    <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i>
+    <span class="hud-rec"><b></b>REC <span id="camTc">00:00:00:00</span></span>
+    <span class="hud-f" id="camF">f/16</span>
+  </div>
+</div>
 <header class="hero" id="top">
   <canvas class="hero-particles" aria-hidden="true"></canvas>
   <div class="wrap hero-inner">
     <div class="hero-top">
-      <span class="label">Videoproduktion &amp; Social-Media-Marketing</span>
+      <span class="label">Video- &amp; Kampagnenproduktion</span>
     </div>
     <h1 class="hero-title">
-      <span class="line"><span>Videos, die auffallen.</span></span>
-      <span class="line"><span>Social Media, das <span class="accent">VERKAUFT</span>.</span></span>
+      <span class="line"><span>Dein Unternehmen</span></span>
+      <span class="line"><span>ist besser, als es</span></span>
+      <span class="line"><span><span class="accent">AUSSIEHT.</span></span></span>
     </h1>
     <div class="hero-bottom">
-      <p class="hero-lead">Wir übernehmen dein komplettes Social Media, vom Dreh bis zum fertigen Post. Du gibst nur frei.</p>
+      <p class="hero-lead">Wir ändern das. Imagevideos, Werbespots und Kampagnen, von der Idee bis zum fertigen Video.</p>
       <div class="hero-cta">
-        <a class="btn btn-gold" href="#kontakt">Kostenloses Erstgespräch buchen<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-gold" href="#kontakt">Projekt anfragen<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost" href="#arbeiten">Arbeiten ansehen</a>
       </div>
     </div>
     <dl class="hero-stats">
-      <div><dt>100+</dt><dd>Marken &amp; Betriebe betreut</dd></div>
+      <div><dt>100+</dt><dd>Marken &amp; Projekte</dd></div>
       <div><dt>5,0 <span class="star">★</span></dt><dd>bei Google</dd></div>
     </dl>
   </div>
 </header>
+<div class="cam-spacer"></div>
+</div>
 
 <section class="clients" aria-label="Unternehmen, die uns vertrauen">
   <div class="wrap clients-head">
@@ -260,121 +277,80 @@
   </div>
 </section>
 
-<!-- OBJEKTIV: beim Scrollen öffnet sich die Blende, der Satz wird scharf, dann geht's durchs Objektiv -->
-<section class="lens-sec" id="fokus" aria-label="Fokus">
-  <div class="lens-stage">
-    <div class="vf" aria-hidden="true">
-      <i class="vf-c vf-tl"></i><i class="vf-c vf-tr"></i><i class="vf-c vf-bl"></i><i class="vf-c vf-br"></i>
-      <span class="vf-t vf-rec"><b></b>REC <span class="vf-tc">00:00:00:00</span></span>
-      <span class="vf-t vf-fmt">4K · 25p</span>
-      <span class="vf-t vf-ap"><span class="vf-k">Blende</span><span class="vf-f">f/16</span></span>
-      <span class="vf-t vf-iso">ISO 800 · 1/50</span>
+<!-- 2. FILME -->
+<section class="section work" id="arbeiten">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="label sec-num">(01) — Ausgewählte Arbeiten</span>
+      <h2 class="sec-title">Arbeiten, über die man <span class="accent">SPRICHT</span>.</h2>
     </div>
-    <div class="lens-wrap">
-      <svg class="lens" viewBox="-200 -200 400 400" aria-hidden="true">
-        <defs>
-          <radialGradient id="lensGlass" cx="0" cy="0" r="110" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stop-color="#2B2C55"/>
-            <stop offset=".55" stop-color="#15163A"/>
-            <stop offset="1" stop-color="#08081A"/>
-          </radialGradient>
-          <linearGradient id="lensCoatGold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#E7AC55" stop-opacity=".9"/>
-            <stop offset="1" stop-color="#E7AC55" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="lensCoatBlue" x1="1" y1="1" x2="0" y2="0">
-            <stop offset="0" stop-color="#A6ABD4" stop-opacity=".7"/>
-            <stop offset="1" stop-color="#A6ABD4" stop-opacity="0"/>
-          </linearGradient>
-          <path id="lensEngrave" d="M 0 -125 A 125 125 0 1 1 -0.01 -125"/>
-        </defs>
-        <circle r="197" class="ln-barrel"/>
-        <circle r="190" class="ln-body"/>
-        <g class="ln-focus">
-          <circle r="176" class="ln-ring"/>
-          <circle r="150" class="ln-ring"/>
-          <g class="ln-ticks"></g>
-          <g class="ln-nums"></g>
-        </g>
-        <path class="ln-index" d="M 0 -181 L -4.5 -189 L 4.5 -189 Z"/>
-        <text class="ln-engrave"><textPath href="#lensEngrave" startOffset="0">EKT MEDIEN · CINE 35 mm T1.5 · Ø 82 · LEVERKUSEN · EKT MEDIEN · CINE 35 mm T1.5 · Ø 82 · LEVERKUSEN ·</textPath></text>
-        <circle r="118" class="ln-inner"/>
-        <circle r="110" fill="url(#lensGlass)"/>
-        <g class="ln-coat">
-          <path d="M -88 -46 A 100 100 0 0 1 -30 -95" stroke="url(#lensCoatGold)"/>
-          <path d="M 86 52 A 100 100 0 0 1 34 93" stroke="url(#lensCoatBlue)"/>
-          <ellipse cx="-34" cy="-40" rx="13" ry="5" transform="rotate(-38 -34 -40)" class="ln-hl"/>
-          <circle r="2.6" class="ln-glint"/>
-        </g>
-        <path class="ln-iris" fill-rule="evenodd"/>
-        <path class="ln-blades"/>
-        <path class="ln-edge"/>
-      </svg>
+    <div class="films">
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/films/revive-wuerfel.mp4" data-poster="assets/video/films/revive-wuerfel.webp" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Revive × Leanovative</h3></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/films/jaguar-bohemia.mp4" data-poster="assets/video/films/jaguar-bohemia.webp" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Jaguar Solingen</h3></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/films/nexum-aftermovie.mp4" data-poster="assets/video/films/nexum-aftermovie.webp" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Nexum × 1. FC Köln</h3></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/formats/imagefilm.mp4" muted loop playsinline preload="none"></video></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/films/jaguar-kampagne.mp4" data-poster="assets/video/films/jaguar-kampagne.webp" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Jaguar Solingen · JaguArt</h3></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/formats/werbespot.mp4" muted loop playsinline preload="none"></video></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/films/jaguar-mystique.mp4" data-poster="assets/video/films/jaguar-mystique.webp" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Jaguar Solingen · Mystique</h3></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/formats/recruiting.mp4" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Revive</h3></div>
+      </article>
     </div>
-    <h2 class="sec-title lens-title">Wir stellen dein Business <span class="accent">SCHARF</span>.</h2>
+    <div class="films films-tall">
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/films/isufi-3d.mp4" data-poster="assets/video/films/isufi-3d.webp" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Isufi Hochbau</h3></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/reels/reel-8-monument-1.mp4" data-poster="assets/video/posters/reel-8-monument-1.webp" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Monument</h3></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/reels/reel-5-jakobs-umzuege.mp4" data-poster="assets/video/posters/reel-5-jakobs-umzuege.webp" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Jakobs Umzüge</h3></div>
+      </article>
+      <article class="film reveal">
+        <div class="media plan-video film-media"><video data-src="assets/video/reels/reel-4-insectra.mp4" data-poster="assets/video/posters/reel-4-insectra.webp" muted loop playsinline preload="none"></video></div>
+        <div class="film-meta"><h3>Insectra</h3></div>
+      </article>
+    </div>
   </div>
 </section>
 
-<!-- 2. ARBEITEN -->
-<section class="section work" id="arbeiten">
-  <div class="wrap has-prop">
+<!-- 2b. LEISTUNGEN -->
+<section class="section services" id="leistungen">
+  <div class="wrap">
     <div class="sec-head reveal">
-      <span class="label sec-num">(01) — Unsere Arbeit</span>
-      <h2 class="sec-title">Content, der <span class="accent">WIRKT</span>.</h2>
+      <span class="label sec-num">(02) — Leistungen</span>
+      <h2 class="sec-title">Ein Team. Jedes <span class="accent">FORMAT</span>.</h2>
     </div>
-    <!-- Smartphone (ohne Marke): dreht sich beim Scrollen von der Kamera-Rückseite auf den Bildschirm -->
-    <div class="prop prop-phone" id="propPhone" aria-hidden="true">
-      <div class="phone">
-        <svg class="phone-face phone-back" viewBox="0 0 120 250">
-          <rect x="1" y="1" width="118" height="248" rx="22" class="ph-body"/>
-          <rect x="10" y="10" width="54" height="54" rx="15" class="ph-module"/>
-          <circle cx="25" cy="25" r="10" class="ph-lens"/><circle cx="25" cy="25" r="5" class="ph-glass"/>
-          <circle cx="25" cy="50" r="10" class="ph-lens"/><circle cx="25" cy="50" r="5" class="ph-glass"/>
-          <circle cx="49" cy="37.5" r="10" class="ph-lens"/><circle cx="49" cy="37.5" r="5" class="ph-glass"/>
-          <circle cx="49" cy="17" r="3.2" class="ph-flash"/>
-          <circle cx="49" cy="57" r="2.2" class="ph-dot"/>
-          <text x="60" y="140" class="ph-mark">EKT</text>
-          <rect x="119" y="70" width="2" height="26" rx="1" class="ph-btn"/>
-          <rect x="-1" y="58" width="2" height="14" rx="1" class="ph-btn"/>
-          <rect x="-1" y="82" width="2" height="24" rx="1" class="ph-btn"/>
-        </svg>
-        <svg class="phone-face phone-front" viewBox="0 0 120 250">
-          <rect x="1" y="1" width="118" height="248" rx="22" class="ph-body"/>
-          <rect x="6" y="6" width="108" height="238" rx="17" class="ph-screen"/>
-          <circle cx="60" cy="16" r="3.6" class="ph-cam"/>
-          <path d="M 53 112 L 71 125 L 53 138 Z" class="ph-play"/>
-          <circle cx="100" cy="150" r="5" class="ph-ui"/><circle cx="100" cy="168" r="5" class="ph-ui"/><circle cx="100" cy="186" r="5" class="ph-ui"/>
-          <rect x="16" y="196" width="54" height="5" rx="2.5" class="ph-ui"/>
-          <rect x="16" y="207" width="36" height="4" rx="2" class="ph-ui ph-ui--dim"/>
-          <rect x="16" y="226" width="88" height="2" rx="1" class="ph-bar"/>
-          <rect x="16" y="226" width="88" height="2" rx="1" class="ph-bar-fill"/>
-          <text x="16" y="30" class="ph-rec">● REC</text>
-        </svg>
-      </div>
-    </div>
-  </div>
-
-  <div class="reels reveal">
-    <div class="wrap reels-head">
-      <span class="label">Wischen für mehr</span>
-      <div class="reels-nav">
-        <button class="round-btn" id="reelPrev" aria-label="Vorherige Reels"><svg aria-hidden="true" style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
-        <button class="round-btn" id="reelNext" aria-label="Nächste Reels"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-      </div>
-    </div>
-    <div class="carousel" id="reelCarousel">
-      <div class="carousel-track">
-        <div class="reel reel-video"><video data-src="assets/video/reels/reel-2-isufi.mp4" data-poster="assets/video/posters/reel-2-isufi.webp" muted loop playsinline preload="none"></video></div>
-        <div class="reel reel-video"><video data-src="assets/video/reels/reel-8-monument-1.mp4" data-poster="assets/video/posters/reel-8-monument-1.webp" muted loop playsinline preload="none"></video></div>
-        <div class="reel reel-video"><video data-src="assets/video/reels/reel-5-jakobs-umzuege.mp4" data-poster="assets/video/posters/reel-5-jakobs-umzuege.webp" muted loop playsinline preload="none"></video></div>
-        <div class="reel reel-video"><video data-src="assets/video/reels/reel-3-immobilien.mp4" data-poster="assets/video/posters/reel-3-immobilien.webp" muted loop playsinline preload="none"></video></div>
-        <div class="reel reel-video"><video data-src="assets/video/reels/reel-7-selmir.mp4" data-poster="assets/video/posters/reel-7-selmir.webp" muted loop playsinline preload="none"></video></div>
-        <div class="reel reel-video"><video data-src="assets/video/reels/reel-9-monument-2.mp4" data-poster="assets/video/posters/reel-9-monument-2.webp" muted loop playsinline preload="none"></video></div>
-        <div class="reel reel-video"><video data-src="assets/video/reels/reel-4-insectra.mp4" data-poster="assets/video/posters/reel-4-insectra.webp" muted loop playsinline preload="none"></video></div>
-        <div class="reel reel-video"><video data-src="assets/video/reels/reel-6-immo.mp4" data-poster="assets/video/posters/reel-6-immo.webp" muted loop playsinline preload="none"></video></div>
-      </div>
-    </div>
-    <div class="wrap"><div class="carousel-progress"><span id="reelProgress"></span></div></div>
+    <ol class="svc-list">
+      <li class="reveal"><span class="label">01</span><h3>Imagevideo</h3><p>Zeigt, wofür dein Unternehmen steht.</p></li>
+      <li class="reveal"><span class="label">02</span><h3>Werbespot &amp; Kampagne</h3><p>Für TV, Kino, YouTube und Social Ads.</p></li>
+      <li class="reveal"><span class="label">03</span><h3>Produktvideo</h3><p>Dein Produkt, so hochwertig wie es ist.</p></li>
+      <li class="reveal"><span class="label">04</span><h3>Eventvideo</h3><p>Messe, Kongress, Launch. Mit mehreren Kameras.</p></li>
+      <li class="reveal"><span class="label">05</span><h3>Recruiting-Video</h3><p>Damit die richtigen Leute sich bewerben.</p></li>
+    </ol>
   </div>
 </section>
 
@@ -382,8 +358,8 @@
 <section class="section process" id="ablauf">
   <div class="wrap has-prop">
     <div class="sec-head reveal">
-      <span class="label sec-num">(02) — So läuft's</span>
-      <h2 class="sec-title">Drei Schritte. Du gibst nur <span class="accent">FREI</span>.</h2>
+      <span class="label sec-num">(03) — So läuft's</span>
+      <h2 class="sec-title">Von der Idee zum fertigen <span class="accent">VIDEO</span>.</h2>
     </div>
     <!-- Filmklappe: klappt zu, wenn beim Scrollen „Drehtag" erreicht ist -->
     <div class="prop prop-clap" id="propClap" aria-hidden="true">
@@ -411,74 +387,20 @@
       <div class="step reveal">
         <span class="step-dot" aria-hidden="true"></span>
         <span class="label">Schritt 01</span>
-        <h3>Erstgespräch</h3>
-        <p>20 Minuten, kostenlos. Wir klären dein Ziel.</p>
+        <h3>Konzept</h3>
+        <p>Idee, Drehbuch und Planung. Du nimmst ab, bevor gedreht wird.</p>
       </div>
       <div class="step reveal">
         <span class="step-dot" aria-hidden="true"></span>
         <span class="label">Schritt 02</span>
-        <h3>Drehtag</h3>
-        <p>Wir kommen zu dir. Ein Tag, Content für Wochen.</p>
+        <h3>Dreh</h3>
+        <p>Regie, Kamera, Licht und Ton. Bei dir vor Ort oder am Set.</p>
       </div>
       <div class="step reveal">
         <span class="step-dot" aria-hidden="true"></span>
         <span class="label">Schritt 03</span>
-        <h3>Posting &amp; Auswertung</h3>
-        <p>Wir schneiden, posten nach Plan und schärfen jeden Monat nach.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 4. PAKETE -->
-<section class="section plans-sec" id="pakete">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <span class="label sec-num">(03) — Pakete</span>
-      <h2 class="sec-title">Finde dein <span class="accent">PAKET</span>.</h2>
-    </div>
-    <div class="plans">
-      <div class="plan reveal">
-        <span class="label">Monatsbetreuung</span>
-        <h3>Social Media Start</h3>
-        <p class="plan-sub">Für alle, die regelmäßig präsent sein wollen.</p>
-        <ul>
-          <li>Kompakter Drehtag im Monat</li>
-          <li>Reels mit Hooks &amp; Untertiteln</li>
-          <li>Posting nach festem Plan</li>
-          <li>Monatliche Auswertung</li>
-        </ul>
-        <a class="btn btn-ghost btn-block" href="#kontakt">Erstgespräch buchen</a>
-      </div>
-      <div class="plan is-core reveal">
-        <span class="badge">Beliebteste Wahl</span>
-        <span class="label">Monatsbetreuung</span>
-        <h3>Social Media Komplett</h3>
-        <p class="plan-sub">Dein Social Media läuft, ohne dass du dich kümmerst.</p>
-        <ul>
-          <li>Strategie für deine Branche</li>
-          <li>Voller Drehtag im Monat</li>
-          <li>Reels &amp; Stories für den ganzen Monat</li>
-          <li>Posting &amp; Community im Blick</li>
-          <li>Monatsreport &amp; Strategie-Call</li>
-        </ul>
-        <a class="btn btn-gold btn-block" href="#kontakt">Erstgespräch buchen</a>
-      </div>
-      <div class="plan reveal">
-        <div class="media plan-video">
-          <video data-src="assets/video/formats/schnelldurchlauf-v7.mp4" data-poster="assets/video/posters/schnelldurchlauf-v7.webp" muted loop playsinline preload="none"></video>
-          <span class="plan-tag" id="planTag">Recruiting-Video</span>
-        </div>
-        <span class="label">Projekt oder Kampagne</span>
-        <h3>Kampagne &amp; Produktion</h3>
-        <p class="plan-sub">Für ein klares Ziel: Bewerber, Launch oder Event.</p>
-        <ul>
-          <li>Imagefilm, Werbespot, Recruiting- oder Produktvideo</li>
-          <li>Werbeanzeigen auf Instagram &amp; Facebook</li>
-          <li>Event-Begleitung vor Ort</li>
-          <li>Einzeln oder als Ergänzung buchbar</li>
-        </ul>
-        <a class="btn btn-ghost btn-block" href="#kontakt">Erstgespräch buchen</a>
+        <h3>Postproduktion</h3>
+        <p>Schnitt, Color Grading und Sounddesign. Fertig für jeden Kanal.</p>
       </div>
     </div>
   </div>
@@ -532,9 +454,9 @@
       <div class="about-copy">
         <div class="sec-head reveal">
           <span class="label sec-num">(05) — Über uns</span>
-          <h2 class="sec-title">Das Team hinter deinem <span class="accent">AUFTRITT</span>.</h2>
+          <h2 class="sec-title">Das Team hinter deiner <span class="accent">KAMPAGNE</span>.</h2>
         </div>
-        <p class="about-note reveal">Kleines Team aus Leverkusen. Du sprichst direkt mit den Leuten, die bei dir drehen.</p>
+        <p class="about-note reveal">Produktionsteam aus Leverkusen, im Einsatz in ganz Deutschland. Du sprichst direkt mit den Leuten, die dein Video machen.</p>
       </div>
     </div>
   </div>
@@ -549,20 +471,20 @@
     </div>
     <div class="faq-list reveal">
       <details>
-        <summary>Übernehmt ihr wirklich alles?<span class="plus" aria-hidden="true"></span></summary>
-        <p>Ja. Strategie, Dreh, Schnitt, Posting und die monatliche Auswertung. Du gibst nur frei.</p>
+        <summary>Was kostet ein Imagevideo?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Das hängt von Umfang, Drehtagen und Team ab. Du bekommst vorab einen festen Projektpreis, ohne versteckte Kosten.</p>
       </details>
       <details>
-        <summary>Wie viel Aufwand habe ich selbst?<span class="plus" aria-hidden="true"></span></summary>
-        <p>Kaum. Wir bringen Konzept, Equipment und Ablaufplan mit. Du musst nichts performen, am Drehtag einfach du selbst sein.</p>
+        <summary>Wie läuft ein Projekt ab?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Konzept, Dreh, Postproduktion. Den Zeitplan legen wir vor Projektstart gemeinsam fest.</p>
       </details>
       <details>
-        <summary>Passt das zu meiner Branche?<span class="plus" aria-hidden="true"></span></summary>
-        <p>Ja. Ob Gastronomie, Bau, Marke, Immobilien oder Dienstleister: Das System bleibt gleich, die Inhalte richten wir auf deine Zielgruppe aus.</p>
+        <summary>Dreht ihr auch außerhalb von NRW?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Ja. Unser Sitz ist Leverkusen, gedreht wird dort, wo dein Projekt ist.</p>
       </details>
       <details>
-        <summary>Was kostet das?<span class="plus" aria-hidden="true"></span></summary>
-        <p>Ein Festpreis ohne versteckte Kosten. Den legen wir im kostenlosen Erstgespräch gemeinsam fest, passend zu deinem Ziel.</p>
+        <summary>Macht ihr auch Social Media?<span class="plus" aria-hidden="true"></span></summary>
+        <p>Ja, als Ergänzung zu deinem Video. Aus jeder Produktion schneiden wir auf Wunsch auch Clips für Social Media.</p>
       </details>
     </div>
   </div>
@@ -571,9 +493,9 @@
 <!-- 8. FINAL CTA -->
 <section class="final" id="kontakt">
   <div class="wrap final-inner">
-    <span class="label">Kostenloses Erstgespräch</span>
-    <h2 class="final-title reveal">Bereit, endlich <span class="accent">SICHTBAR</span> zu werden?</h2>
-    <p class="final-lead reveal">20 Minuten per Google Meet, kostenlos und unverbindlich. Such dir einfach einen Termin aus.</p>
+    <span class="label">Projekt anfragen</span>
+    <h2 class="final-title reveal">Lass uns deine nächste <span class="accent">KAMPAGNE</span> starten.</h2>
+    <p class="final-lead reveal">Erzähl uns von deinem Projekt. 20 Minuten per Google Meet, kostenlos und unverbindlich.</p>
 
     <div class="booking reveal" id="booking" data-endpoint="https://script.google.com/macros/s/AKfycbyijxec7zfHgU_WPPahwl9b3r5ugwNmp5Wvb8Bt_mSK6Q_uetciTWrOTk7WU3FaCJHA/exec">
       <div class="booking-step" data-step="pick">
@@ -615,8 +537,8 @@
     <a class="brand" href="#top" aria-label="EKT Medien, zum Seitenanfang"><span class="dot"></span><span class="name">EKT</span><span class="sub">Medien</span></a>
     <nav class="footer-nav" aria-label="Fußzeile">
       <a href="#arbeiten">Arbeiten</a>
+      <a href="#leistungen">Leistungen</a>
       <a href="#ablauf">Ablauf</a>
-      <a href="#pakete">Pakete</a>
       <a href="#faq">FAQ</a>
       <a href="#kontakt">Kontakt</a>
       <a href="https://g.page/r/CQ2bfNM97q3_EBM/review" target="_blank" rel="noopener">Bewertung schreiben</a>
@@ -638,6 +560,7 @@
 </footer>
 
 <script src="app.js"></script>
+<script src="cam3d.js" defer></script>
 <script src="particles.js" defer></script>
 </body>
 </html>

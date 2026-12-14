@@ -86,7 +86,7 @@
     [...group.children].forEach((child, i) => child.style.setProperty('--d', `${i * 0.08}s`));
   });
   document.querySelectorAll('.testi-row, .plans, .steps').forEach(group => {
-    [...group.querySelectorAll(':scope > .reveal')].forEach((child, i) => child.style.setProperty('--d', `${(i % 4) * 0.09}s`));
+    [...group.querySelectorAll(':scope > .reveal')].forEach((child, i) => child.style.setProperty('--d', `${(i % 4) * 0.05}s`));
   });
   const revealEls = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window && revealEls.length) {
@@ -163,10 +163,10 @@
   // Quick cut in the project package: the label follows the cuts of schnelldurchlauf-v5.mp4
   // (Produktvideo = Jaguar Signature: Hand mit Titel + goldene Schere)
   // (Revive-Sequenz aus dem Original, Sek. 11,72–17,36: Shirt-Rücken, Nähmaschine, Stick-Logo, Logo-Karte)
-  const planVideo = document.querySelector('.plan-video video');
+  const planVideo = document.getElementById('showreelVideo');
   const planTag = document.getElementById('planTag');
   if (planVideo && planTag) {
-    const labels = ['Recruiting-Video', 'Eventfilm', 'Imagefilm', 'Werbespot', 'Produktvideo'];
+    const labels = ['Recruiting-Video', 'Eventvideo', 'Imagevideo', 'Werbespot', 'Produktvideo'];
     const cuts = [0, 5.6, 14.64, 16.6, 18.96]; // Startzeit jedes Clips in Sekunden (v7: Revive, Nexum, Imagefilm, Werbespot, Jaguar)
     const sync = () => {
       let i = cuts.length - 1;
@@ -237,100 +237,6 @@
     return `00:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`;
   };
 
-  // Objektiv: Blende (7 Lamellen) öffnet von f/16 auf f/1.4, Fokusring dreht, der Satz wird scharf,
-  // zum Schluss geht's durch die Linse in die nächste Sektion.
-  const lensSec = document.querySelector('.lens-sec');
-  track(lensSec);
-  let updateLens = () => {};
-  if (lensSec) {
-    const stage = lensSec.querySelector('.lens-stage');
-    const wrap = lensSec.querySelector('.lens-wrap');
-    const iris = lensSec.querySelector('.ln-iris');
-    const blades = lensSec.querySelector('.ln-blades');
-    const edge = lensSec.querySelector('.ln-edge');
-    const tcEl = lensSec.querySelector('.vf-tc');
-    const fEl = lensSec.querySelector('.vf-f');
-    const NS = 'http://www.w3.org/2000/svg';
-    const ticks = lensSec.querySelector('.ln-ticks');
-    for (let i = 0; i < 90; i++) {
-      const a = (i * 4 - 90) * Math.PI / 180, major = i % 5 === 0;
-      const l = document.createElementNS(NS, 'line');
-      const r1 = major ? 153 : 158;
-      l.setAttribute('x1', (Math.cos(a) * r1).toFixed(1)); l.setAttribute('y1', (Math.sin(a) * r1).toFixed(1));
-      l.setAttribute('x2', (Math.cos(a) * 166).toFixed(1)); l.setAttribute('y2', (Math.sin(a) * 166).toFixed(1));
-      if (major) l.setAttribute('class', 'is-major');
-      ticks.appendChild(l);
-    }
-    const nums = lensSec.querySelector('.ln-nums');
-    ['∞', '10', '5', '3', '2', '1.5', '1.2', '1', '0.8', '0.6'].forEach((n, i) => {
-      const a = (i * 24 - 90) * Math.PI / 180;
-      const t = document.createElementNS(NS, 'text');
-      t.setAttribute('x', (Math.cos(a) * 141).toFixed(1)); t.setAttribute('y', (Math.sin(a) * 141).toFixed(1));
-      t.textContent = n;
-      nums.appendChild(t);
-    });
-
-    const N = 7, R = 110, A_MIN = 13, A_MAX = 100;
-    const STOPS = ['16', '11', '8', '5.6', '4', '2.8', '2', '1.4'];
-    const pt = (x, y) => `${x.toFixed(2)} ${y.toFixed(2)}`;
-    const setIris = (o) => {
-      const a = A_MIN + (A_MAX - A_MIN) * o;
-      const phi = (1 - o) * 0.75 - Math.PI / 2;
-      const v = [];
-      for (let k = 0; k < N; k++) v.push([Math.cos(phi + k * 2 * Math.PI / N) * a, Math.sin(phi + k * 2 * Math.PI / N) * a]);
-      const poly = 'M ' + v.map(p => pt(p[0], p[1])).join(' L ') + ' Z';
-      iris.setAttribute('d', `M ${R} 0 A ${R} ${R} 0 1 0 ${-R} 0 A ${R} ${R} 0 1 0 ${R} 0 Z ${poly}`);
-      edge.setAttribute('d', poly);
-      // Lamellen-Kanten: jede Kante der Öffnung läuft als Linie weiter bis zum Rand
-      let d = '';
-      for (let k = 0; k < N; k++) {
-        const [px, py] = v[k], [qx, qy] = v[(k + 1) % N];
-        let dx = qx - px, dy = qy - py; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
-        const b = px * dx + py * dy, c = px * px + py * py - R * R;
-        const t = -b + Math.sqrt(Math.max(0, b * b - c));
-        d += `M ${pt(px, py)} L ${pt(px + dx * t, py + dy * t)} `;
-      }
-      blades.setAttribute('d', d);
-      fEl.textContent = 'f/' + STOPS[Math.round(o * (STOPS.length - 1))];
-    };
-    setIris(reduceMotion ? 1 : 0);
-
-    let lastKey = '', lastOpen = -1, lastTc = '';
-    let glass = 1;
-    const measureLens = () => { glass = wrap.offsetWidth * 110 / 400; };
-    window.addEventListener('resize', measureLens);
-    measureLens();
-    updateLens = () => {
-      if (reduceMotion) return;
-      const top = topOf(lensSec), height = heightOf(lensSec);
-      if (top + height < 0 || top > vh) return;
-      const p = clamp01(-top / Math.max(1, height - vh));
-      const key = p.toFixed(4);
-      if (key === lastKey) return;
-      lastKey = key;
-      const open = ease(clamp01(p / 0.5));
-      const focus = ease(clamp01((p - 0.16) / 0.36));
-      const zoom = clamp01((p - 0.66) / 0.34);
-      // Blende nur neu zeichnen, wenn sie sich sichtbar ändert (beim Durchzoomen ist sie längst offen;
-      // sonst würde das bildschirmgroße Objektiv in jedem Frame neu gerastert)
-      if (Math.abs(open - lastOpen) > 0.002 || (open === 1 && lastOpen !== 1)) { setIris(open); lastOpen = open; }
-      // Bis Bildschirmdiagonale durch die Glasfläche (Radius 110 von 400) passt
-      const cover = Math.hypot(window.innerWidth, vh) / (2 * glass) * 1.15;
-      const z = 1 + Math.pow(zoom, 2.4) * (cover - 1);
-      const st = stage.style;
-      st.setProperty('--open', open.toFixed(3));
-      st.setProperty('--fr', `${(-150 * focus).toFixed(1)}deg`);
-      st.setProperty('--z', z.toFixed(3));
-      st.setProperty('--lo', (1 - clamp01((zoom - 0.72) / 0.28)).toFixed(3));
-      st.setProperty('--to', (focus * (1 - clamp01(zoom / 0.3))).toFixed(3));
-      st.setProperty('--tb', `${(7 * (1 - focus) + 6 * clamp01(zoom / 0.3)).toFixed(2)}px`);
-      st.setProperty('--ty', `${(24 * (1 - focus) + 30 * zoom).toFixed(1)}px`);
-      st.setProperty('--vo', (1 - clamp01(zoom / 0.45)).toFixed(3));
-      const tcText = tc(Math.round(p * 260));
-      if (tcText !== lastTc) { tcEl.textContent = tcText; lastTc = tcText; }
-    };
-  }
-
   // Smartphone dreht sich von der Kamera-Rückseite auf den Bildschirm, während die Arbeit-Sektion reinkommt
   const phoneProp = document.getElementById('propPhone');
   track(phoneProp);
@@ -359,7 +265,6 @@
     requestAnimationFrame(() => {
       onNavScroll();
       updateSteps();
-      updateLens();
       updatePhone();
       updateClap();
       ticking = false;
@@ -551,7 +456,8 @@
     // Das Google-Skript braucht ~1-2 s zum Antworten. Deshalb die freien Zeiten still im Hintergrund
     // holen, sobald die Seite fertig ist; spätestens aber, wenn jemand Richtung Kontakt scrollt/tippt.
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
-    const prefetch = () => idle(() => load());
+    // erst nach der Startanimation (Headline + Partikel ~2,5 s), damit die Antwort nicht in den Start hineinruckelt
+    const prefetch = () => setTimeout(() => idle(() => load()), 3000);
     if (document.readyState === 'complete') prefetch();
     else window.addEventListener('load', prefetch, { once: true });
     document.querySelectorAll('a[href="#kontakt"]').forEach(a => a.addEventListener('pointerdown', () => load(), { once: true }));

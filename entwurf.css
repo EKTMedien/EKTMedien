@@ -1,0 +1,96 @@
+/* Entwurf Produktionsfirma: 16:9-Filme statt Reels, Leistungsliste statt Pakete */
+
+.showreel { margin-top: clamp(40px, 6vw, 72px); }
+.showreel-media { aspect-ratio: 960 / 400; }
+.film-media { aspect-ratio: 16 / 9; }
+.showreel-media video, .film-media video { display: block; }
+
+.film-meta { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 14px; }
+.film-meta h3 { font-family: var(--f-sans); font-weight: 800; font-size: clamp(17px, 1.6vw, 21px); color: var(--text); letter-spacing: -.01em; }
+.film-meta .label { text-align: right; }
+
+.films { margin-top: clamp(40px, 5vw, 64px); display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(28px, 4vw, 48px) clamp(16px, 2.4vw, 28px); }
+.film .film-media video { transition: transform 1.2s var(--ease); }
+.film:hover .film-media video { transform: scale(1.03); }
+
+.slot { display: grid; place-items: center; border: 1px dashed var(--line-2); background: transparent; }
+.slot .label { opacity: .7; }
+.film--slot h3 { color: var(--steel-blue); }
+
+.svc-list { list-style: none; margin: clamp(40px, 6vw, 72px) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.svc-list li {
+  display: grid; grid-template-columns: 64px 1fr 1fr; align-items: baseline; gap: 20px;
+  padding: clamp(22px, 3vw, 34px) 0; border-bottom: 1px solid var(--line);
+  transition: padding-left .5s var(--ease);
+}
+.svc-list li:hover { padding-left: 12px; }
+.svc-list h3 { font-family: var(--f-sans); font-weight: 800; font-size: clamp(24px, 3.4vw, 44px); color: var(--text); letter-spacing: -.02em; line-height: 1.05; }
+.svc-list li:hover h3 { color: var(--gold); }
+.svc-list p { color: var(--text-body); font-size: 16px; max-width: 36ch; justify-self: end; text-align: right; }
+
+@media (max-width: 760px) {
+  .films { grid-template-columns: 1fr; }
+  .svc-list li { grid-template-columns: 40px 1fr; }
+  .svc-list p { grid-column: 2; justify-self: start; text-align: left; font-size: 15px; }
+}
+
+/* ---------- 3D-Kamera: Ebene bleibt über Hero + Scroll-Bühne stehen ---------- */
+.cam-wrap { position: relative; background: var(--bg); }
+.cam-layer {
+  position: sticky; top: 0; z-index: 1;
+  height: 100vh; height: 100svh;
+  pointer-events: none; overflow: hidden;
+}
+.cam-layer canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cam-wrap .hero-inner { z-index: 2; }
+/* Hero liegt unter der stehenden Ebene (kein negativer Rand an der Ebene selbst, sonst rutscht sie unten aus der Bühne) */
+.cam-wrap .hero { margin-top: -100vh; margin-top: -100svh; }
+.cam-spacer { height: 240vh; }
+
+.cam-frame {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: min(calc(100% - 2 * var(--pad)), 1400px); aspect-ratio: 960 / 400;
+  border-radius: var(--radius); overflow: hidden;
+  opacity: 0; clip-path: circle(0px at 50% 50%); will-change: clip-path, opacity;
+}
+.cam-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam-frame .plan-tag, .cam-frame .cam-cap { opacity: 0; transition: opacity .5s var(--ease); }
+.cam-frame.is-open .plan-tag, .cam-frame.is-open .cam-cap { opacity: 1; }
+.cam-cap { position: absolute; left: 14px; bottom: 12px; color: var(--text); text-shadow: 0 1px 12px rgba(0,0,0,.6); }
+
+.cam-hud { position: absolute; inset: clamp(84px, 11vh, 120px) clamp(20px, 5vw, 72px) clamp(28px, 6vh, 64px); opacity: 0; }
+.cam-hud .c { position: absolute; width: 22px; height: 22px; border: 1.5px solid var(--line-2); }
+.cam-hud .c1 { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.cam-hud .c2 { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.cam-hud .c3 { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.cam-hud .c4 { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.hud-rec, .hud-f {
+  position: absolute; font-family: var(--f-sans); font-weight: 700; font-size: 11.5px; letter-spacing: .08em;
+  color: var(--steel-blue); font-variant-numeric: tabular-nums;
+}
+.hud-rec { left: 16px; top: 14px; display: flex; align-items: center; gap: 8px; }
+.hud-rec b { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.hud-f { right: 16px; bottom: 14px; }
+
+/* Ohne Bewegung: keine Scroll-Bühne, Showreel steht einfach unter dem Hero */
+.cam-wrap.is-static .hero { margin-top: 0; }
+.cam-wrap.is-static .cam-layer { position: relative; height: auto; margin: 0; padding: 48px 0; order: 2; }
+.cam-wrap.is-static { display: flex; flex-direction: column; }
+.cam-wrap.is-static canvas, .cam-wrap.is-static .cam-hud, .cam-wrap.is-static .cam-spacer { display: none; }
+.cam-wrap.is-static .cam-frame { position: relative; left: auto; top: auto; translate: none; margin-inline: auto; opacity: 1; clip-path: none; }
+
+/* Arbeiten: Clips öffnen sich beim Einblenden und neigen sich leicht zur Maus */
+.films { perspective: 1400px; }
+.js .film.reveal .film-media { clip-path: inset(10% 5% round 6px); transition: clip-path 1.2s var(--ease), transform .5s var(--ease); }
+.js .film.reveal.is-visible .film-media { clip-path: inset(0 round 6px); }
+.film .film-media { transform: rotateY(calc(var(--tx, 0) * 3.5deg)) rotateX(calc(var(--ty, 0) * -3deg)); will-change: transform; }
+
+@media (max-width: 760px) {
+  .cam-frame { aspect-ratio: 16 / 9; }
+  .cam-spacer { height: 200vh; }
+}
+
+/* Hochkant-Reihe unter den Querformat-Arbeiten */
+.films-tall { grid-template-columns: repeat(4, 1fr); margin-top: clamp(28px, 4vw, 56px); }
+.films-tall .film-media { aspect-ratio: 9 / 16; }
+@media (max-width: 760px) { .films-tall { grid-template-columns: repeat(2, 1fr); gap: 12px; } }

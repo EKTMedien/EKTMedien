@@ -15,8 +15,8 @@
   var small = window.matchMedia && window.matchMedia("(max-width: 820px)").matches;
 
   var opts = {
-    dichte: small ? 60 : 110,
-    tempo: 4.4,
+    dichte: small ? 45 : 80,
+    tempo: 3.6,
     strahlen: 3,
     lichtstaerke: 1,
     akzent: "#E7AC55",
@@ -303,8 +303,9 @@
       if (!root.classList.contains("is-ready")) return;
       obs.disconnect();
       ready = true;
-      t0 = performance.now();
-      start();
+      // Partikel erst zeichnen, wenn die Headline oben ist (Einblendung dauert ~1,2 s), sonst
+      // konkurrieren beide um dieselben Frames und der Start wirkt unruhig.
+      setTimeout(function () { t0 = performance.now(); start(); }, 900);
     }).observe(root, { attributes: true, attributeFilter: ["class"] });
   }
 
