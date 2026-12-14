@@ -38,7 +38,7 @@
   const annulus = (z, r0, r1, seg, mat) => { const a = [], b = []; for (let i = 0; i < seg; i++) { const t = (i / seg) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); a.push(add(c * r0, s * r0, z)); b.push(add(c * r1, s * r1, z)); } for (let i = 0; i < seg; i++) { const j = (i + 1) % seg; face([a[i], b[i], b[j], a[j]], mat, 0); } };
 
   // Handy: halb so viele Flächen am Objektiv, 1x-Auflösung, kein Lichtschein – sonst ruckelt das Scrollen
-  const SEG = small ? 22 : 44;
+  const SEG = small ? 30 : 44;
   const GLASS_Z = 2.02, GLASS_R = 0.54, PIVOT_Z = 0.9;
   // Gehäuse: spiegellose Vollformat-Kamera (flacher Body, Griff links von vorn, Sucherbuckel mittig), ohne Marke
   box(-0.15, 0, 0, 2.2, 1.25, 0.6, 'body', 1);
@@ -108,7 +108,7 @@
 
   const draw = (st) => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, small ? BOX : W, small ? BOX : H);
     if (st.alpha <= 0.001) return;
     const cy_ = Math.cos(st.ry), sy_ = Math.sin(st.ry), cx_ = Math.cos(st.rx), sx_ = Math.sin(st.rx);
     for (let i = 0; i < V.length; i++) {
@@ -169,15 +169,22 @@
   const span = (p, a, b) => clamp((p - a) / (b - a));
   const ease = (t) => t * t * (3 - 2 * t);
   const lerp = (a, b, t) => a + (b - a) * t;
-  let frameDiag = 1e9, lastClip = '';
+  let frameDiag = 1e9, lastClip = '', BOX = 1, SDRAW = 1, lastRot = '';
   let wrapTop = 0, travel = 1, mx = 0, my = 0, tmx = 0, tmy = 0, raf = 0, lastKey = '', loaded = false;
 
   const measure = () => {
     const r = canvas.parentElement;
     W = r.clientWidth; H = r.clientHeight;
-    dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-    const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
-    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; lastKey = ''; }
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Handy: die Kamera wird scharf in ein kleines Feld gezeichnet (nur wenn sie sich dreht). Position, Größe und
+    // Zoom laufen danach als CSS-Transform über die Grafikkarte, ohne neu zu zeichnen.
+    if (small) {
+      SDRAW = Math.min(W, H) * 0.2; BOX = Math.ceil(SDRAW * 7.4);
+      const cs = canvas.style; cs.right = cs.bottom = 'auto'; cs.left = cs.top = '0'; cs.width = cs.height = BOX + 'px'; cs.transformOrigin = '50% 50%'; cs.willChange = 'transform, opacity';
+      lastKey = '';
+    }
+    const cw = Math.round((small ? BOX : W) * dpr), ch = Math.round((small ? BOX : H) * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; lastKey = ''; lastRot = ''; }
     let t = 0; for (let n = wrap; n; n = n.offsetParent) t += n.offsetTop;
     frameDiag = Math.hypot(frame.offsetWidth, frame.offsetHeight) / 2 + 2;
     wrapTop = t; travel = Math.max(1, wrap.offsetHeight - H);
@@ -205,7 +212,12 @@
     const key = `${W}|${p.toFixed(4)}|${mx.toFixed(3)}|${my.toFixed(3)}`;
     if (key !== lastKey) {
       lastKey = key;
-      draw(state);
+      if (small) {
+        const rot = state.ry.toFixed(3) + '|' + state.rx.toFixed(3);
+        if (rot !== lastRot) { lastRot = rot; draw({ x: BOX / 2, y: BOX / 2, s: SDRAW, rx: state.rx, ry: state.ry, alpha: 1, glassR: GLASS_R * EYE / (EYE - glassC[2]) * SDRAW }); }
+        canvas.style.transform = `translate3d(${(state.x - BOX / 2).toFixed(1)}px,${(state.y - BOX / 2).toFixed(1)}px,0) scale(${(state.s / SDRAW).toFixed(4)})`;
+        canvas.style.opacity = state.alpha.toFixed(3);
+      } else draw(state);
       // Showreel erscheint im Glas und wächst mit dem Zoom auf volle Größe
       const show = span(p, 0.57, 0.65);
       const fr = Math.min(state.glassR * 0.97, 3000);
