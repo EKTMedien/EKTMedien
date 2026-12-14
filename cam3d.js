@@ -233,7 +233,7 @@
       if (tc !== lastTc) { lastTc = tc; tcEl.textContent = tc; }
       const stops = ['f/16', 'f/11', 'f/8', 'f/5.6', 'f/4', 'f/2.8', 'f/2', 'f/1.4'];
       const fs = stops[Math.min(stops.length - 1, Math.floor(span(p, 0.1, 0.85) * stops.length))];
-      if (fs !== lastF) { lastF = fs; fEl.textContent = fs; }
+      if (fEl && fs !== lastF) { lastF = fs; fEl.textContent = fs; }
       // Video erst holen, wenn es gleich gebraucht wird
       if (p > (small ? 0.3 : 0.22) && !loaded) { loaded = true; video.poster = video.dataset.poster; video.preload = 'auto'; video.src = (small && video.dataset.srcMobile) || video.dataset.src; }
       if (loaded) { const on = p > (small ? 0.66 : 0.5) && y < travel + H * 0.8; if (on && video.paused) video.play().catch(() => {}); else if (!on && !video.paused) video.pause(); }
