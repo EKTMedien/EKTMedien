@@ -94,3 +94,8 @@
 .films-tall { grid-template-columns: repeat(4, 1fr); margin-top: clamp(28px, 4vw, 56px); }
 .films-tall .film-media { aspect-ratio: 9 / 16; }
 @media (max-width: 760px) { .films-tall { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+
+/* Erster Clip über die volle Breite (7 Clips: 1 groß + 6 im Raster) */
+.film-lead { grid-column: 1 / -1; }
+.film-lead .film-media { aspect-ratio: 21 / 9; }
+@media (max-width: 760px) { .film-lead .film-media { aspect-ratio: 16 / 9; } }

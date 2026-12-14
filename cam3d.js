@@ -37,7 +37,8 @@
   const disc = (z, r, seg, mat, edge, bias) => { const p = []; for (let i = 0; i < seg; i++) { const t = (i / seg) * Math.PI * 2; p.push(add(Math.cos(t) * r, Math.sin(t) * r, z)); } face(p, mat, edge, bias); };
   const annulus = (z, r0, r1, seg, mat) => { const a = [], b = []; for (let i = 0; i < seg; i++) { const t = (i / seg) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t); a.push(add(c * r0, s * r0, z)); b.push(add(c * r1, s * r1, z)); } for (let i = 0; i < seg; i++) { const j = (i + 1) % seg; face([a[i], b[i], b[j], a[j]], mat, 0); } };
 
-  const SEG = 44;
+  // Handy: halb so viele Flächen am Objektiv, 1x-Auflösung, kein Lichtschein – sonst ruckelt das Scrollen
+  const SEG = small ? 22 : 44;
   const GLASS_Z = 2.02, GLASS_R = 0.54, PIVOT_Z = 0.9;
   // Gehäuse: spiegellose Vollformat-Kamera (flacher Body, Griff links von vorn, Sucherbuckel mittig), ohne Marke
   box(-0.15, 0, 0, 2.2, 1.25, 0.6, 'body', 1);
@@ -117,9 +118,11 @@
     }
     // Lichtschein hinter der Kamera
     ctx.globalAlpha = st.alpha;
+    if (!small) {
     const gr = st.s * 3.4, g = ctx.createRadialGradient(st.x, st.y, 0, st.x, st.y, gr);
     g.addColorStop(0, 'rgba(231,172,85,.13)'); g.addColorStop(0.5, 'rgba(90,92,160,.07)'); g.addColorStop(1, 'rgba(90,92,160,0)');
     ctx.fillStyle = g; ctx.fillRect(st.x - gr, st.y - gr, gr * 2, gr * 2);
+    }
 
     for (let i = 0; i < F.length; i++) { const f = F[i].v; let d = 0; for (let k = 0; k < f.length; k++) d += P[f[k]][2]; depth[i] = d / f.length + F[i].bias; }
     order.sort((a, b) => depth[a] - depth[b]);
@@ -166,16 +169,18 @@
   const span = (p, a, b) => clamp((p - a) / (b - a));
   const ease = (t) => t * t * (3 - 2 * t);
   const lerp = (a, b, t) => a + (b - a) * t;
+  let frameDiag = 1e9, lastClip = '';
   let wrapTop = 0, travel = 1, mx = 0, my = 0, tmx = 0, tmy = 0, raf = 0, lastKey = '', loaded = false;
 
   const measure = () => {
     const r = canvas.parentElement;
     W = r.clientWidth; H = r.clientHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
+    dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     const cw = Math.round(W * dpr), ch = Math.round(H * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; lastKey = ''; }
     let t = 0; for (let n = wrap; n; n = n.offsetParent) t += n.offsetTop;
-    wrapTop = t; travel = Math.max(1, wrap.offsetHeight - window.innerHeight);
+    frameDiag = Math.hypot(frame.offsetWidth, frame.offsetHeight) / 2 + 2;
+    wrapTop = t; travel = Math.max(1, wrap.offsetHeight - H);
   };
 
   const state = { x: 0, y: 0, s: 1, rx: 0, ry: 0, alpha: 1, glassR: 1 };
@@ -183,7 +188,7 @@
     raf = 0;
     mx += (tmx - mx) * 0.08; my += (tmy - my) * 0.08;
     const y = window.scrollY - wrapTop;
-    if (y > travel + window.innerHeight) return;                // Bühne ist vorbei
+    if (y > travel + H) return;                // Bühne ist vorbei
     const p = clamp(y / travel);
     const m = Math.min(W, H);
     const turn = ease(span(p, 0.02, 0.58)), move = ease(span(p, 0, 0.34)), zoomT = span(p, 0.6, 0.92);
@@ -205,7 +210,8 @@
       const show = span(p, 0.57, 0.65);
       const fr = Math.min(state.glassR * 0.97, 3000);
       frame.style.opacity = show.toFixed(3);
-      frame.style.clipPath = show > 0 ? `circle(${fr.toFixed(1)}px at 50% 50%)` : 'circle(0px at 50% 50%)';
+      const cp = show > 0 ? (fr > frameDiag ? 'none' : `circle(${Math.round(fr)}px at 50% 50%)`) : 'circle(0px at 50% 50%)';
+      if (cp !== lastClip) { lastClip = cp; frame.style.clipPath = cp; }
       frame.classList.toggle('is-open', p > 0.9);
       hud.style.opacity = (span(p, 0.1, 0.2) * (1 - span(p, 0.86, 0.93))).toFixed(3);
       const fr25 = Math.round(p * 900), ff = fr25 % 25, ss = Math.floor(fr25 / 25) % 60;
@@ -213,8 +219,8 @@
       const stops = ['f/16', 'f/11', 'f/8', 'f/5.6', 'f/4', 'f/2.8', 'f/2', 'f/1.4'];
       fEl.textContent = stops[Math.min(stops.length - 1, Math.floor(span(p, 0.1, 0.85) * stops.length))];
       // Video erst holen, wenn es gleich gebraucht wird
-      if (p > 0.22 && !loaded) { loaded = true; video.poster = video.dataset.poster; video.preload = 'auto'; video.src = video.dataset.src; }
-      if (loaded) { if (p > 0.5 && y < travel + window.innerHeight * 0.8) video.play().catch(() => {}); else video.pause(); }
+      if (p > 0.22 && !loaded) { loaded = true; video.poster = video.dataset.poster; video.preload = 'auto'; video.src = (small && video.dataset.srcMobile) || video.dataset.src; }
+      if (loaded) { const on = p > 0.5 && y < travel + H * 0.8; if (on && video.paused) video.play().catch(() => {}); else if (!on && !video.paused) video.pause(); }
     }
     if (Math.abs(tmx - mx) > 0.002 || Math.abs(tmy - my) > 0.002) kick();
   };
