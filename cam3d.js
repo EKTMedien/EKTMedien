@@ -5,9 +5,7 @@
   const wrap = document.getElementById('camWrap');
   const canvas = document.getElementById('cam3d');
   if (!wrap || !canvas || !canvas.getContext) return;
-  const GLOPT = { alpha: true, antialias: true, premultipliedAlpha: true, depth: true };
-  const gl = canvas.getContext('webgl', GLOPT) || canvas.getContext('experimental-webgl', GLOPT);
-  if (!gl) { wrap.classList.add('is-static'); return; }
+
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { wrap.classList.add('is-static'); return; }
 
   const frame = document.getElementById('camFrame');
@@ -100,6 +98,10 @@
   };
   const EYE = 9;
   let W = 1, H = 1, dpr = 1;
+  const makeGL = () => {
+  const GLOPT = { alpha: true, antialias: true, premultipliedAlpha: true, depth: true };
+  const gl = canvas.getContext('webgl', GLOPT) || canvas.getContext('experimental-webgl', GLOPT);
+  if (!gl) return null;
   const STRIDE = 13;   // Ort 3, Normale 3, Farbe dunkel 3, Farbe hell 3, Art 1
   const buf = [];
   const push = (p, n, lo, hi, t) => buf.push(p[0], p[1], p[2], n[0], n[1], n[2], lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], t);
@@ -188,7 +190,7 @@ void main() {
     gl.clearColor(0, 0, 0, 0);
     return true;
   };
-  if (!initGL()) { wrap.classList.add('is-static'); return; }
+  if (!initGL()) return null;
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); U = null; });
   canvas.addEventListener('webglcontextrestored', () => { if (initGL()) { lastKey = ''; kick(); } });
   canvas.style.willChange = 'opacity';
@@ -223,6 +225,80 @@ void main() {
     passes.forEach(o => { gl.uniform2f(U.uOff, o[0], o[1]); gl.drawArrays(gl.LINES, nGlow + nTri, nLine); });
     gl.depthMask(true);
   };
+  return draw;
+  };
+  // Rechner: Canvas 2D wie bisher (läuft dort ruhig). Handy: WebGL, weil der Prozessor dort zu langsam malt.
+  const make2D = () => {
+  const ctx = canvas.getContext('2d');
+  const L = (() => { const v = [-0.45, 0.72, 0.55], n = Math.hypot(...v); return v.map(c => c / n); })();
+  const P = V.map(() => [0, 0, 0]);      // gedreht
+  const S = V.map(() => [0, 0]);         // Bildschirm
+  const order = F.map((_, i) => i);
+  const depth = new Float32Array(F.length);
+
+  const project = (p, cx, cy, sc, out) => { const k = EYE / (EYE - p[2]) * sc; out[0] = cx + p[0] * k; out[1] = cy - p[1] * k; };
+
+  const draw = (st) => {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (st.alpha <= 0.001) return;
+    const cy_ = Math.cos(st.ry), sy_ = Math.sin(st.ry), cx_ = Math.cos(st.rx), sx_ = Math.sin(st.rx);
+    for (let i = 0; i < V.length; i++) {
+      const v = V[i], x = v[0] * cy_ + v[2] * sy_, z = -v[0] * sy_ + v[2] * cy_, y = v[1] * cx_ - z * sx_, z2 = v[1] * sx_ + z * cx_;
+      const p = P[i]; p[0] = x; p[1] = y; p[2] = z2;
+      project(p, st.x, st.y, st.s, S[i]);
+    }
+    // Lichtschein hinter der Kamera
+    ctx.globalAlpha = st.alpha;
+    {
+    const gr = st.s * 3.4, g = ctx.createRadialGradient(st.x, st.y, 0, st.x, st.y, gr);
+    g.addColorStop(0, 'rgba(231,172,85,.13)'); g.addColorStop(0.5, 'rgba(90,92,160,.07)'); g.addColorStop(1, 'rgba(90,92,160,0)');
+    ctx.fillStyle = g; ctx.fillRect(st.x - gr, st.y - gr, gr * 2, gr * 2);
+    }
+
+    for (let i = 0; i < F.length; i++) { const f = F[i].v; let d = 0; for (let k = 0; k < f.length; k++) d += P[f[k]][2]; depth[i] = d / f.length + F[i].bias; }
+    order.sort((a, b) => depth[a] - depth[b]);
+    ctx.lineJoin = 'round';
+    for (let n = 0; n < order.length; n++) {
+      const fc = F[order[n]], f = fc.v;
+      // Rückseiten weglassen (Umlaufsinn auf dem Bildschirm)
+      let area = 0;
+      for (let k = 0; k < f.length; k++) { const a = S[f[k]], b = S[f[(k + 1) % f.length]]; area += a[0] * b[1] - b[0] * a[1]; }
+      if (area > 0) continue;
+      ctx.beginPath();
+      ctx.moveTo(S[f[0]][0], S[f[0]][1]);
+      for (let k = 1; k < f.length; k++) ctx.lineTo(S[f[k]][0], S[f[k]][1]);
+      ctx.closePath();
+      let fill, stroke;
+      if (fc.mat === 'glass' || fc.mat === 'glass2' || fc.mat === 'iris') {
+        const c = [0, 0]; project([glassC[0] * cy_ + glassC[2] * sy_, -(-glassC[0] * sy_ + glassC[2] * cy_) * sx_, (-glassC[0] * sy_ + glassC[2] * cy_) * cx_], st.x, st.y, st.s, c);
+        const r = st.glassR;
+        if (fc.mat === 'iris') fill = '#05050d';
+        else {
+          const gg = ctx.createRadialGradient(c[0] - r * 0.35, c[1] - r * 0.4, r * 0.05, c[0], c[1], r * 1.05);
+          if (fc.mat === 'glass') { gg.addColorStop(0, 'rgba(120,126,210,.55)'); gg.addColorStop(0.45, '#1a1b3c'); gg.addColorStop(1, '#090915'); }
+          else { gg.addColorStop(0, 'rgba(242,198,122,.38)'); gg.addColorStop(0.5, '#14152e'); gg.addColorStop(1, '#070712'); }
+          fill = gg;
+        }
+        stroke = fc.mat === 'glass' ? 'rgba(231,172,85,.55)' : 'rgba(166,171,212,.22)';
+      } else {
+        const a = P[f[0]], b = P[f[1]], c = P[f[2]];
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1;
+        const lit = Math.max(0, (nx * L[0] + ny * L[1] + nz * L[2]) / nl);
+        const t = 0.12 + 0.88 * lit, m = MAT[fc.mat];
+        fill = `rgb(${Math.round(m[0][0] + (m[1][0] - m[0][0]) * t)},${Math.round(m[0][1] + (m[1][1] - m[0][1]) * t)},${Math.round(m[0][2] + (m[1][2] - m[0][2]) * t)})`;
+        stroke = fc.edge === 1 ? (fc.mat === 'gold' ? 'rgba(242,198,122,.8)' : 'rgba(166,171,212,.42)') : fc.edge === 2 ? 'rgba(166,171,212,.16)' : fill;
+      }
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.lineWidth = fc.edge === 1 ? 1.1 : 0.8; ctx.strokeStyle = stroke; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  };
+  return draw;
+  };
+  const draw = small ? makeGL() : make2D();
+  if (!draw) { wrap.classList.add('is-static'); return; }
 
   // ---------- Ablauf ----------
   const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -252,7 +328,7 @@ void main() {
     const y = window.scrollY - wrapTop;
     if (y > travel + H) return;                // Bühne ist vorbei
     const pT = clamp(y / travel);
-    if (pS < 0 || Math.abs(pT - pS) < 0.0004) pS = pT; else pS += (pT - pS) * (small ? 0.4 : 0.22);
+    if (!small || pS < 0 || Math.abs(pT - pS) < 0.0004) pS = pT; else pS += (pT - pS) * 0.4;
     const p = pS;
     const m = Math.min(W, H);
     const turn = ease(span(p, 0.02, 0.58)), move = ease(span(p, 0, 0.34)), zoomT = span(p, 0.6, 0.92);
