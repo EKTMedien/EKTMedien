@@ -99,3 +99,8 @@
 .film-lead { grid-column: 1 / -1; }
 .film-lead .film-media { aspect-ratio: 21 / 9; }
 @media (max-width: 760px) { .film-lead .film-media { aspect-ratio: 16 / 9; } }
+
+/* Referenz-Logo mittig über dem Clip (Icon League) */
+.film-lead .film-media { position: relative; }
+.film-lead .film-media::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(8,8,20,.5), rgba(8,8,20,.12) 65%); pointer-events: none; }
+.film-logo { position: absolute; z-index: 1; left: 50%; top: 50%; translate: -50% -50%; width: clamp(150px, 24vw, 340px); height: auto; filter: drop-shadow(0 6px 28px rgba(0,0,0,.55)); pointer-events: none; }
