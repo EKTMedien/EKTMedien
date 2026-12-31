@@ -8,6 +8,13 @@
   if (reduceMotion) return;
 
   var ctx = canvas.getContext("2d");
+  // Lichtstrahlen auf eigener, klein aufgelöster Ebene dahinter: sie sind weich, der Browser zieht sie hoch.
+  // In voller Auflösung kosteten ihre bildschirmgroßen Verläufe in Safari am Desktop rund 55 ms pro Bild.
+  var beamCanvas = document.createElement("canvas");
+  beamCanvas.className = "hero-particles";
+  beamCanvas.setAttribute("aria-hidden", "true");
+  canvas.parentNode.insertBefore(beamCanvas, canvas);
+  var bctx = beamCanvas.getContext("2d");
   var w = 0, h = 0, dust = [], beams = [];
   var t0 = performance.now();
   var raf = null;
@@ -31,8 +38,8 @@
   }
 
   function resize() {
-    var dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     var r = canvas.getBoundingClientRect();
+    var dpr = small ? 1 : Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(6.2e6 / Math.max(1, r.width * r.height))));   // sehr große Bildschirme: Fläche begrenzen
     var cw = Math.round(Math.max(1, r.width) * dpr);
     var ch = Math.round(Math.max(1, r.height) * dpr);
     if (cw === canvas.width && ch === canvas.height) return; // nichts neu anlegen, wenn sich nichts geändert hat
@@ -41,6 +48,10 @@
     canvas.width = cw;
     canvas.height = ch;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var bs = small ? 0.5 : 0.4;
+    beamCanvas.width = Math.round(w * bs);
+    beamCanvas.height = Math.round(h * bs);
+    bctx.setTransform(beamCanvas.width / w, 0, 0, beamCanvas.height / h, 0, 0);
   }
 
   // Leuchtpunkte einmal als Bild vorzeichnen und pro Frame nur noch stempeln,
@@ -200,6 +211,7 @@
     var beamGain = opts.lichtstaerke;
     var D = Math.hypot(w, h);
     ctx.clearRect(0, 0, w, h);
+    bctx.clearRect(0, 0, w, h);
 
     var liveBeams = beams.map(function (b) {
       var a = b.a + Math.sin(t * 0.07 * speed + b.ph) * 0.055;
@@ -208,32 +220,34 @@
       return { ox: b.x * w + bx, oy: b.y * h + by, a: a, spread: b.spread, len: b.len * D, w: b.w };
     });
 
-    ctx.globalCompositeOperation = "lighter";
+    bctx.globalCompositeOperation = "lighter";
     liveBeams.forEach(function (b, i) {
       var puls = 0.82 + Math.sin(t * 0.5 * speed + i * 2.1) * 0.1 + Math.sin(t * 3.1 + i) * 0.02;
       var a1 = b.a - b.spread, a2 = b.a + b.spread;
       var p1 = [b.ox + Math.cos(a1) * b.len, b.oy + Math.sin(a1) * b.len];
       var p2 = [b.ox + Math.cos(a2) * b.len, b.oy + Math.sin(a2) * b.len];
       var mid = [b.ox + Math.cos(b.a) * b.len, b.oy + Math.sin(b.a) * b.len];
-      var g = ctx.createLinearGradient(b.ox, b.oy, mid[0], mid[1]);
+      var g = bctx.createLinearGradient(b.ox, b.oy, mid[0], mid[1]);
       var A = 0.11 * b.w * beamGain * puls;
       g.addColorStop(0, rgba(accent, A));
       g.addColorStop(0.35, rgba("#78788E", A * 0.5));
       g.addColorStop(1, rgba("#34365F", 0));
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(b.ox, b.oy);
-      ctx.lineTo(p1[0], p1[1]);
-      ctx.lineTo(p2[0], p2[1]);
-      ctx.closePath();
-      ctx.fill();
-      var hg = ctx.createRadialGradient(b.ox, b.oy, 0, b.ox, b.oy, D * 0.12 * b.w);
+      bctx.fillStyle = g;
+      bctx.beginPath();
+      bctx.moveTo(b.ox, b.oy);
+      bctx.lineTo(p1[0], p1[1]);
+      bctx.lineTo(p2[0], p2[1]);
+      bctx.closePath();
+      bctx.fill();
+      var hg = bctx.createRadialGradient(b.ox, b.oy, 0, b.ox, b.oy, D * 0.12 * b.w);
       hg.addColorStop(0, rgba(accent, 0.16 * beamGain * puls));
       hg.addColorStop(1, rgba(accent, 0));
-      ctx.fillStyle = hg;
-      ctx.fillRect(0, 0, w, h);
+      bctx.fillStyle = hg;
+      bctx.fillRect(0, 0, w, h);
     });
+    bctx.globalCompositeOperation = "source-over";
 
+    ctx.globalCompositeOperation = "lighter";
     dust.forEach(function (p) {
       p.x += p.vx * 0.0016 * speed;
       p.y += p.vy * 0.0016 * speed;

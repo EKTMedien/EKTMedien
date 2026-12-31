@@ -41,7 +41,8 @@
   height: 100vh; height: 100svh;
   pointer-events: none; overflow: hidden;
 }
-.cam-layer canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Reihenfolge: Showreel unten, Kamera darüber (ihr Objektiv ist die Öffnung), Sucher-Anzeige ganz oben */
+.cam-layer canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
 .cam-wrap .hero-inner { z-index: 2; }
 /* Hero liegt unter der stehenden Ebene (kein negativer Rand an der Ebene selbst, sonst rutscht sie unten aus der Bühne) */
 .cam-wrap .hero { margin-top: -100vh; margin-top: -100svh; }
@@ -51,14 +52,14 @@
   position: absolute; left: 50%; top: 50%; translate: -50% -50%;
   width: min(calc(100% - 2 * var(--pad)), 1400px); aspect-ratio: 960 / 400;
   border-radius: var(--radius); overflow: hidden;
-  opacity: 0; clip-path: circle(0px at 50% 50%); will-change: clip-path, opacity;
+  z-index: 0; opacity: 0; will-change: transform, opacity;
 }
 .cam-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cam-frame .plan-tag, .cam-frame .cam-cap { opacity: 0; transition: opacity .5s var(--ease); }
 .cam-frame.is-open .plan-tag, .cam-frame.is-open .cam-cap { opacity: 1; }
 .cam-cap { position: absolute; left: 14px; bottom: 12px; color: var(--text); text-shadow: 0 1px 12px rgba(0,0,0,.6); }
 
-.cam-hud { position: absolute; inset: clamp(84px, 11vh, 120px) clamp(20px, 5vw, 72px) clamp(28px, 6vh, 64px); opacity: 0; }
+.cam-hud { position: absolute; z-index: 2; inset: clamp(84px, 11vh, 120px) clamp(20px, 5vw, 72px) clamp(28px, 6vh, 64px); opacity: 0; }
 .cam-hud .c { position: absolute; width: 22px; height: 22px; border: 1.5px solid var(--line-2); }
 .cam-hud .c1 { left: 0; top: 0; border-right: 0; border-bottom: 0; }
 .cam-hud .c2 { right: 0; top: 0; border-left: 0; border-bottom: 0; }
@@ -72,12 +73,14 @@
 .hud-rec b { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
 .hud-f { right: 16px; bottom: 14px; }
 
-/* Ohne Bewegung: keine Scroll-Bühne, Showreel steht einfach unter dem Hero */
+/* Ruhige Variante (weniger Bewegung gewünscht, schwaches Gerät, kein WebGL): keine Scroll-Bühne, die Kamera ist ein
+   Standbild im Hero, das Showreel steht einfach darunter */
 .cam-wrap.is-static .hero { margin-top: 0; }
-.cam-wrap.is-static .cam-layer { position: relative; height: auto; margin: 0; padding: 48px 0; order: 2; }
+.cam-wrap.is-static .cam-layer { position: static; height: auto; margin: 0; padding: 48px 0; order: 2; overflow: visible; pointer-events: auto; }
 .cam-wrap.is-static { display: flex; flex-direction: column; }
 .cam-wrap.is-static canvas, .cam-wrap.is-static .cam-hud, .cam-wrap.is-static .cam-spacer { display: none; }
-.cam-wrap.is-static .cam-frame { position: relative; left: auto; top: auto; translate: none; margin-inline: auto; opacity: 1; clip-path: none; }
+.cam-wrap.is-static .cam-frame { position: relative; left: auto; top: auto; translate: none; margin-inline: auto; opacity: 1; transform: none; }
+.cam-still { position: absolute; z-index: 1; pointer-events: none; translate: -50% -50%; height: auto; max-width: none; }   /* Platz und Größe setzt cam3d.js */
 
 /* Arbeiten: Clips öffnen sich beim Einblenden und neigen sich leicht zur Maus */
 .films { perspective: 1400px; }
